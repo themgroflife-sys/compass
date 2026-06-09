@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import SignOutButton from "@/components/SignOutButton";
+import TopBar from "@/components/TopBar";
 import { SAMPLE_TRANSCRIPT } from "@/lib/sample";
 import type {
   AnalyzeResult,
@@ -17,21 +17,13 @@ interface TaskRow extends ExtractedTask {
   decision: Decision;
 }
 
-const PRIORITY_LABEL: Record<Priority, string> = {
-  high: "高",
-  medium: "中",
-  low: "低",
-};
+const PRIORITY_LABEL: Record<Priority, string> = { high: "高", medium: "中", low: "低" };
 const PRIORITY_CLASS: Record<Priority, string> = {
-  high: "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300",
-  medium: "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300",
-  low: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+  high: "bg-rose-50 text-rose-600 ring-1 ring-rose-100",
+  medium: "bg-amber-50 text-amber-600 ring-1 ring-amber-100",
+  low: "bg-slate-100 text-slate-500 ring-1 ring-slate-200",
 };
-const OWNER_LABEL: Record<OwnerType, string> = {
-  self: "自分",
-  delegated: "委任",
-  unknown: "未定",
-};
+const OWNER_LABEL: Record<OwnerType, string> = { self: "自分", delegated: "委任", unknown: "未定" };
 
 function dueMeta(due: string | null): { label: string; cls: string } | null {
   if (!due) return null;
@@ -39,10 +31,10 @@ function dueMeta(due: string | null): { label: string; cls: string } | null {
   today.setHours(0, 0, 0, 0);
   const d = new Date(due + "T00:00:00");
   const days = Math.round((d.getTime() - today.getTime()) / 86400000);
-  if (days < 0) return { label: `期限超過 ${-days}日`, cls: "text-red-600 dark:text-red-400" };
-  if (days === 0) return { label: "本日締切", cls: "text-red-600 dark:text-red-400" };
-  if (days <= 3) return { label: `あと${days}日`, cls: "text-amber-600 dark:text-amber-400" };
-  return { label: `あと${days}日`, cls: "text-slate-500 dark:text-slate-400" };
+  if (days < 0) return { label: `期限超過 ${-days}日`, cls: "text-rose-600" };
+  if (days === 0) return { label: "本日締切", cls: "text-rose-600" };
+  if (days <= 3) return { label: `あと${days}日`, cls: "text-amber-600" };
+  return { label: `あと${days}日`, cls: "text-slate-400" };
 }
 
 export default function Home() {
@@ -126,54 +118,30 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-full bg-slate-50 text-slate-900 dark:bg-neutral-950 dark:text-slate-100">
-      <header className="border-b border-slate-200 bg-white/80 backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/80 sticky top-0 z-10">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-indigo-600 text-white font-bold">C</span>
-            <div>
-              <h1 className="text-sm font-semibold leading-tight">Compass</h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400">議事録 → 案件・タスク を導くAI秘書</p>
-            </div>
-          </div>
-          <nav className="flex shrink-0 items-center gap-3">
-            <Link
-              href="/projects"
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium hover:bg-slate-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
-            >
-              案件一覧
-            </Link>
-            <SignOutButton />
-          </nav>
-        </div>
-      </header>
+    <div className="min-h-full">
+      <TopBar active="capture" />
 
-      <main className="mx-auto grid max-w-6xl gap-6 px-4 py-6 lg:grid-cols-[420px_1fr]">
-        {/* 左: 取り込み */}
-        <section className="lg:sticky lg:top-20 lg:self-start">
-          <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
-            <h2 className="mb-2 text-sm font-semibold">文字起こしを取り込む</h2>
+      <main className="mx-auto grid max-w-6xl gap-6 px-5 py-7 lg:grid-cols-[400px_1fr]">
+        {/* 取込 */}
+        <section className="lg:sticky lg:top-[76px] lg:self-start">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+            <Label>文字起こしを取り込む</Label>
             <textarea
               value={transcript}
               onChange={(e) => setTranscript(e.target.value)}
-              placeholder="Web会議の文字起こしを貼り付け…(Plaud / tl;dv からの自動取込は今後接続)"
-              className="h-72 w-full resize-y rounded-lg border border-slate-300 bg-slate-50 p-3 text-sm leading-relaxed outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-neutral-700 dark:bg-neutral-950"
+              placeholder="Web会議の文字起こしを貼り付け…&#10;（Plaud / tl;dv からの自動取込は今後接続）"
+              className="mt-2.5 h-72 w-full resize-y rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 text-sm leading-relaxed text-slate-800 placeholder:text-slate-400 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-50"
             />
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-3 flex items-center gap-2">
               <button
                 onClick={analyze}
                 disabled={loading || transcript.trim().length < 20}
-                className="flex-1 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex-1 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {loading ? "解析中…" : "解析する"}
               </button>
-              <button
-                onClick={() => setTranscript(SAMPLE_TRANSCRIPT)}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium hover:bg-slate-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
-              >
-                サンプル挿入
-              </button>
-              <button
+              <GhostButton onClick={() => setTranscript(SAMPLE_TRANSCRIPT)}>サンプル</GhostButton>
+              <GhostButton
                 onClick={() => {
                   setTranscript("");
                   setResult(null);
@@ -181,70 +149,63 @@ export default function Home() {
                   setError(null);
                   setCommitted(null);
                 }}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium hover:bg-slate-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
               >
                 クリア
-              </button>
+              </GhostButton>
             </div>
-            <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-              抽出結果は<strong>すべて候補</strong>です。最終確定はあなたの承認で行われます(Human-in-the-loop)。
+            <p className="mt-3 text-xs leading-relaxed text-slate-400">
+              抽出はすべて<span className="font-medium text-slate-500">候補</span>。確定はあなたの承認で行われます。
             </p>
           </div>
         </section>
 
-        {/* 右: 結果 */}
-        <section className="min-w-0 space-y-5">
+        {/* 結果 */}
+        <section className="min-w-0 space-y-4">
           {!result && !loading && !error && (
-            <div className="grid place-items-center rounded-xl border border-dashed border-slate-300 bg-white py-20 text-center text-sm text-slate-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-slate-400">
-              左に文字起こしを貼り付けて「解析する」を押してください。
-              <br />
-              まずは「サンプル挿入」で動作を確認できます。
+            <div className="flex min-h-[360px] flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white/50 px-6 text-center">
+              <div className="grid h-12 w-12 place-items-center rounded-2xl bg-indigo-50 text-xl">📝</div>
+              <p className="mt-4 text-sm font-medium text-slate-600">文字起こしから議事録とタスクを作成</p>
+              <p className="mt-1 text-xs text-slate-400">左に貼り付けて「解析する」、または「サンプル」でお試しください</p>
             </div>
           )}
 
           {loading && (
-            <div className="space-y-3">
-              {[0, 1, 2].map((i) => (
-                <div key={i} className="h-24 animate-pulse rounded-xl bg-slate-200 dark:bg-neutral-800" />
-              ))}
+            <div className="space-y-4">
+              <div className="h-28 animate-pulse rounded-2xl bg-white" />
+              <div className="h-44 animate-pulse rounded-2xl bg-white" />
             </div>
           )}
 
           {error && (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300">
-              {error}
-            </div>
+            <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</div>
           )}
 
           {result && (
             <>
               {result.mode === "mock" && (
-                <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300">
-                  GEMINI_API_KEY 未設定のため<strong>モック応答</strong>を表示しています。
-                  <code className="mx-1 rounded bg-amber-100 px-1 dark:bg-amber-900">.env.local</code>
-                  に鍵を設定すると実際の Gemini 解析になります。
+                <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-700">
+                  <span className="font-semibold">モック表示中</span> — <code className="rounded bg-amber-100 px-1">.env.local</code> に <code className="rounded bg-amber-100 px-1">GEMINI_API_KEY</code> を設定すると実 Gemini 解析になります。
                 </div>
               )}
 
               {/* 案件マッピング提案 */}
-              <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-900 dark:bg-indigo-950/40">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <div className="text-xs font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-400">
-                      {result.projectSuggestion.action === "create_new" ? "新規案件の提案" : "既存案件の更新提案"}
-                    </div>
-                    <div className="mt-1 text-sm font-semibold">
-                      {result.projectSuggestion.client_name ?? "クライアント未特定"} ／ {result.projectSuggestion.project_name ?? "案件名未特定"}
-                    </div>
-                    <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{result.projectSuggestion.reason}</p>
-                  </div>
+              <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-white p-4">
+                <Label tone="indigo">
+                  {result.projectSuggestion.action === "create_new" ? "新規案件の提案" : "既存案件の更新提案"}
+                </Label>
+                <div className="mt-1.5 flex items-center gap-2 text-sm font-semibold text-slate-800">
+                  <span className="text-slate-400">🏢</span>
+                  {result.projectSuggestion.client_name ?? "クライアント未特定"}
+                  <span className="text-slate-300">/</span>
+                  {result.projectSuggestion.project_name ?? "案件名未特定"}
                 </div>
+                <p className="mt-1 text-xs text-slate-500">{result.projectSuggestion.reason}</p>
               </div>
 
               {/* 議事録 */}
-              <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
-                <h2 className="text-base font-bold">{result.minutes.title}</h2>
-                <div className="mt-2 flex flex-wrap gap-2 text-xs">
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+                <h2 className="text-[15px] font-bold tracking-tight text-slate-900">{result.minutes.title}</h2>
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
                   {result.minutes.meeting_date && <Chip>📅 {result.minutes.meeting_date}</Chip>}
                   {result.minutes.client_name && <Chip>🏢 {result.minutes.client_name}</Chip>}
                   {result.minutes.project_name && <Chip>📁 {result.minutes.project_name}</Chip>}
@@ -252,60 +213,54 @@ export default function Home() {
                     <Chip key={a}>👤 {a}</Chip>
                   ))}
                 </div>
-                <p className="mt-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">{result.minutes.summary}</p>
-
-                <MinutesList title="決定事項" items={result.minutes.decisions} marker="✓" markerCls="text-emerald-600" />
-                <MinutesList title="論点・議論の経緯" items={result.minutes.discussion_points} marker="•" markerCls="text-slate-400" />
+                <p className="mt-3.5 text-sm leading-relaxed text-slate-600">{result.minutes.summary}</p>
+                <MinutesList title="決定事項" items={result.minutes.decisions} marker="✓" markerCls="text-emerald-500" />
+                <MinutesList title="論点・経緯" items={result.minutes.discussion_points} marker="•" markerCls="text-slate-300" />
                 {result.minutes.risks_or_concerns.length > 0 && (
-                  <MinutesList title="懸念・リスク" items={result.minutes.risks_or_concerns} marker="⚠" markerCls="text-amber-600" />
+                  <MinutesList title="懸念・リスク" items={result.minutes.risks_or_concerns} marker="!" markerCls="text-amber-500" />
                 )}
               </div>
 
               {/* タスク候補 */}
-              <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
                 <div className="mb-3 flex items-center justify-between">
-                  <h2 className="text-sm font-semibold">
-                    抽出タスク候補 <span className="text-slate-400">({tasks.length}件)</span>
-                  </h2>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => setTasks((prev) => prev.map((t) => ({ ...t, decision: "approved" })))}
-                      className="rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium hover:bg-slate-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
-                    >
-                      すべて承認
-                    </button>
-                  </div>
+                  <Label>抽出タスク候補 · {tasks.length}</Label>
+                  <button
+                    onClick={() => setTasks((prev) => prev.map((t) => ({ ...t, decision: "approved" })))}
+                    className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
+                  >
+                    すべて承認
+                  </button>
                 </div>
 
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   {tasks.map((t, i) => (
                     <TaskCard key={i} task={t} onChange={(patch) => updateTask(i, patch)} />
                   ))}
                   {tasks.length === 0 && (
-                    <p className="text-sm text-slate-500 dark:text-slate-400">抽出されたタスクはありませんでした。</p>
+                    <p className="text-sm text-slate-400">抽出されたタスクはありませんでした。</p>
                   )}
                 </div>
 
-                {/* 確定 */}
-                <div className="mt-4 flex items-center justify-between border-t border-slate-200 pt-4 dark:border-neutral-800">
-                  <span className="text-xs text-slate-500 dark:text-slate-400">承認済み {approvedCount} / {tasks.length} 件</span>
+                <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-4">
+                  <span className="text-xs text-slate-400">承認済み {approvedCount} / {tasks.length}</span>
                   <button
                     onClick={commit}
                     disabled={approvedCount === 0 || committing}
-                    className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {committing ? "保存中…" : `承認済みを確定 (${approvedCount})`}
                   </button>
                 </div>
 
                 {committed && (
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300">
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-700">
                     <span>
-                      ✅ 案件「{committed.project}」を{committed.createdProject ? "新規作成" : "更新"}し、{committed.count} 件のタスクを保存しました。
+                      案件「{committed.project}」を{committed.createdProject ? "作成" : "更新"}し、{committed.count} 件のタスクを保存しました。
                     </span>
                     <Link
                       href={`/projects/${committed.projectId}`}
-                      className="shrink-0 rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-500"
+                      className="shrink-0 rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700"
                     >
                       案件を開く →
                     </Link>
@@ -320,33 +275,44 @@ export default function Home() {
   );
 }
 
-function Chip({ children }: { children: React.ReactNode }) {
+function GhostButton({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
   return (
-    <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-600 dark:bg-neutral-800 dark:text-slate-300">
+    <button
+      onClick={onClick}
+      className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
+    >
+      {children}
+    </button>
+  );
+}
+
+function Label({ children, tone = "slate" }: { children: React.ReactNode; tone?: "slate" | "indigo" }) {
+  return (
+    <span
+      className={`text-[11px] font-semibold uppercase tracking-wider ${
+        tone === "indigo" ? "text-indigo-500" : "text-slate-400"
+      }`}
+    >
       {children}
     </span>
   );
 }
 
-function MinutesList({
-  title,
-  items,
-  marker,
-  markerCls,
-}: {
-  title: string;
-  items: string[];
-  marker: string;
-  markerCls: string;
-}) {
+function Chip({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-500">{children}</span>
+  );
+}
+
+function MinutesList({ title, items, marker, markerCls }: { title: string; items: string[]; marker: string; markerCls: string }) {
   if (!items || items.length === 0) return null;
   return (
     <div className="mt-4">
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{title}</h3>
-      <ul className="mt-1.5 space-y-1">
+      <Label>{title}</Label>
+      <ul className="mt-1.5 space-y-1.5">
         {items.map((it, i) => (
-          <li key={i} className="flex gap-2 text-sm text-slate-700 dark:text-slate-300">
-            <span className={markerCls}>{marker}</span>
+          <li key={i} className="flex gap-2 text-sm text-slate-600">
+            <span className={`mt-0.5 font-semibold ${markerCls}`}>{marker}</span>
             <span>{it}</span>
           </li>
         ))}
@@ -361,38 +327,38 @@ function TaskCard({ task, onChange }: { task: TaskRow; onChange: (patch: Partial
   const approved = task.decision === "approved";
   return (
     <div
-      className={`rounded-lg border p-3 transition ${
+      className={`rounded-xl border p-3.5 transition ${
         approved
-          ? "border-emerald-300 bg-emerald-50/50 dark:border-emerald-800 dark:bg-emerald-950/30"
+          ? "border-emerald-200 bg-emerald-50/40"
           : rejected
-            ? "border-slate-200 bg-slate-50 opacity-50 dark:border-neutral-800 dark:bg-neutral-900"
-            : "border-slate-200 bg-white dark:border-neutral-800 dark:bg-neutral-900"
+            ? "border-slate-200 bg-slate-50 opacity-55"
+            : "border-slate-200 bg-white hover:border-slate-300"
       }`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${PRIORITY_CLASS[task.priority]}`}>
-              優先度 {PRIORITY_LABEL[task.priority]}
+            <span className={`rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${PRIORITY_CLASS[task.priority]}`}>
+              {PRIORITY_LABEL[task.priority]}
             </span>
-            <span className="text-xs text-slate-400">確信度 {Math.round(task.confidence * 100)}%</span>
+            <span className="text-[11px] text-slate-400">確信度 {Math.round(task.confidence * 100)}%</span>
           </div>
-          <p className={`mt-1 text-sm font-semibold ${rejected ? "line-through" : ""}`}>{task.title}</p>
-          {task.description && <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{task.description}</p>}
+          <p className={`mt-1.5 text-sm font-semibold text-slate-800 ${rejected ? "line-through" : ""}`}>{task.title}</p>
+          {task.description && <p className="mt-0.5 text-xs text-slate-500">{task.description}</p>}
         </div>
-        <div className="flex shrink-0 gap-1">
+        <div className="flex shrink-0 gap-1.5">
           <button
             onClick={() => onChange({ decision: approved ? "pending" : "approved" })}
-            className={`rounded-md px-2 py-1 text-xs font-medium ${
-              approved ? "bg-emerald-600 text-white" : "border border-slate-300 hover:bg-slate-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
+            className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+              approved ? "bg-emerald-600 text-white" : "border border-slate-200 text-slate-600 hover:bg-slate-50"
             }`}
           >
             承認
           </button>
           <button
             onClick={() => onChange({ decision: rejected ? "pending" : "rejected" })}
-            className={`rounded-md px-2 py-1 text-xs font-medium ${
-              rejected ? "bg-slate-600 text-white" : "border border-slate-300 hover:bg-slate-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
+            className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+              rejected ? "bg-slate-700 text-white" : "border border-slate-200 text-slate-500 hover:bg-slate-50"
             }`}
           >
             却下
@@ -400,37 +366,32 @@ function TaskCard({ task, onChange }: { task: TaskRow; onChange: (patch: Partial
         </div>
       </div>
 
-      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600 dark:text-slate-400">
-        {/* 自分でやる / 人に任せる */}
-        <div className="inline-flex overflow-hidden rounded-md border border-slate-300 dark:border-neutral-700">
+      <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-500">
+        <div className="inline-flex overflow-hidden rounded-lg border border-slate-200">
           {(["self", "delegated", "unknown"] as OwnerType[]).map((o) => (
             <button
               key={o}
               onClick={() => onChange({ owner_type: o })}
-              className={`px-2 py-0.5 ${
-                task.owner_type === o ? "bg-indigo-600 text-white" : "hover:bg-slate-100 dark:hover:bg-neutral-800"
+              className={`px-2 py-1 transition ${
+                task.owner_type === o ? "bg-indigo-600 text-white" : "bg-white text-slate-500 hover:bg-slate-50"
               }`}
             >
               {OWNER_LABEL[o]}
             </button>
           ))}
         </div>
-        <span>担当: {task.assignee ?? "未定"}</span>
+        <span>担当 <span className="font-medium text-slate-700">{task.assignee ?? "未定"}</span></span>
         <span>
-          期限: {task.due_date ?? "未定"}
-          {due && <span className={`ml-1 font-medium ${due.cls}`}>({due.label})</span>}
+          期限 <span className="font-medium text-slate-700">{task.due_date ?? "未定"}</span>
+          {due && <span className={`ml-1 ${due.cls}`}>({due.label})</span>}
         </span>
         {task.owner_type === "delegated" && (
-          <span className="rounded bg-violet-100 px-1.5 py-0.5 text-violet-700 dark:bg-violet-950 dark:text-violet-300">
-            Slack通知対象(Phase 2)
-          </span>
+          <span className="rounded-md bg-violet-50 px-1.5 py-0.5 text-violet-600 ring-1 ring-violet-100">Slack通知 · Phase 2</span>
         )}
       </div>
 
       {task.source_quote && (
-        <p className="mt-2 border-l-2 border-slate-200 pl-2 text-xs italic text-slate-400 dark:border-neutral-700">
-          “{task.source_quote}”
-        </p>
+        <p className="mt-2.5 border-l-2 border-slate-200 pl-2.5 text-xs italic text-slate-400">“{task.source_quote}”</p>
       )}
     </div>
   );

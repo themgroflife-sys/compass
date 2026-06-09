@@ -1,8 +1,12 @@
 @import "tailwindcss";
 
+/* 常にライトテーマ(OSのダークモードには追従しない)。
+   既存の dark: ユーティリティは .dark 配下でのみ有効化し、実質無効化する。 */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f7f8fa;
+  --foreground: #15171c;
 }
 
 @theme inline {
@@ -12,16 +16,20 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html,
 body {
   background: var(--background);
   color: var(--foreground);
+}
+
+body {
   font-family: var(--font-geist-sans), "Hiragino Kaku Gothic ProN",
     "Hiragino Sans", "Noto Sans JP", Meiryo, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* スクロール時もカードの境界が締まって見えるよう、細い既定ボーダー色 */
+* {
+  border-color: var(--color-slate-200, #e5e7eb);
 }
