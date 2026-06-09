@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { SAMPLE_TRANSCRIPT } from "@/lib/sample";
 import type {
@@ -49,7 +50,13 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<AnalyzeResult | null>(null);
   const [tasks, setTasks] = useState<TaskRow[]>([]);
-  const [committed, setCommitted] = useState<null | { project: string; count: number }>(null);
+  const [committing, setCommitting] = useState(false);
+  const [committed, setCommitted] = useState<null | {
+    project: string;
+    count: number;
+    projectId: string;
+    createdProject: boolean;
+  }>(null);
 
   const approvedCount = useMemo(
     () => tasks.filter((t) => t.decision === "approved").length,
@@ -83,18 +90,38 @@ export default function Home() {
     setTasks((prev) => prev.map((t, idx) => (idx === i ? { ...t, ...patch } : t)));
   }
 
-  function commit() {
-    const approved = tasks.filter((t) => t.decision === "approved");
-    const payload = {
-      projectSuggestion: result?.projectSuggestion,
-      tasks: approved,
-    };
-    // 永続化は次の増分(Supabase接続)で実装。今は承認結果を確認できる形で提示する。
-    console.log("[commit] 確定対象(将来DBへ保存):", payload);
-    setCommitted({
-      project: result?.projectSuggestion.project_name ?? "(案件未特定)",
-      count: approved.length,
-    });
+  async function commit() {
+    if (!result) return;
+    setCommitting(true);
+    setError(null);
+    try {
+      const approved = tasks
+        .filter((t) => t.decision === "approved")
+        .map(({ decision, ...t }) => t); // eslint-disable-line @typescript-eslint/no-unused-vars
+      const res = await fetch("/api/commit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          minutes: result.minutes,
+          tasks: approved,
+          projectSuggestion: result.projectSuggestion,
+          transcript,
+          mode: result.mode,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "保存に失敗しました");
+      setCommitted({
+        project: data.projectName,
+        count: data.taskCount,
+        projectId: data.projectId,
+        createdProject: data.createdProject,
+      });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setCommitting(false);
+    }
   }
 
   return (
@@ -102,15 +129,23 @@ export default function Home() {
       <header className="border-b border-slate-200 bg-white/80 backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/80 sticky top-0 z-10">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <div className="flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-indigo-600 text-white font-bold">議</span>
+            <span className="grid h-8 w-8 place-items-center rounded-lg bg-indigo-600 text-white font-bold">C</span>
             <div>
-              <h1 className="text-sm font-semibold leading-tight">議事録ドリブン タスク管理</h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400">文字起こし → 議事録 → 案件・タスク</p>
+              <h1 className="text-sm font-semibold leading-tight">Compass</h1>
+              <p className="text-xs text-slate-500 dark:text-slate-400">議事録 → 案件・タスク を導くAI秘書</p>
             </div>
           </div>
-          <span className="hidden shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-500 sm:block dark:bg-neutral-800 dark:text-slate-400">
-            v1 / Phase 1 プロトタイプ
-          </span>
+          <nav className="flex shrink-0 items-center gap-3">
+            <Link
+              href="/projects"
+              className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium hover:bg-slate-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
+            >
+              案件一覧
+            </Link>
+            <span className="hidden rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-500 sm:block dark:bg-neutral-800 dark:text-slate-400">
+              v1 / Phase 2
+            </span>
+          </nav>
         </div>
       </header>
 
@@ -257,16 +292,24 @@ export default function Home() {
                   <span className="text-xs text-slate-500 dark:text-slate-400">承認済み {approvedCount} / {tasks.length} 件</span>
                   <button
                     onClick={commit}
-                    disabled={approvedCount === 0}
+                    disabled={approvedCount === 0 || committing}
                     className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    承認済みを確定 ({approvedCount})
+                    {committing ? "保存中…" : `承認済みを確定 (${approvedCount})`}
                   </button>
                 </div>
 
                 {committed && (
-                  <div className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300">
-                    ✅ 「{committed.project}」に {committed.count} 件のタスクを確定しました(現在はプレビュー。永続化＝Supabase接続は次の増分で実装)。
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300">
+                    <span>
+                      ✅ 案件「{committed.project}」を{committed.createdProject ? "新規作成" : "更新"}し、{committed.count} 件のタスクを保存しました。
+                    </span>
+                    <Link
+                      href={`/projects/${committed.projectId}`}
+                      className="shrink-0 rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-500"
+                    >
+                      案件を開く →
+                    </Link>
                   </div>
                 )}
               </div>

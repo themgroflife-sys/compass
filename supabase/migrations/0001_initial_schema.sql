@@ -159,23 +159,5 @@ alter table projects
   add constraint projects_origin_meeting_fk
   foreign key (origin_meeting_id) references meetings (id) on delete set null;
 
--- ============ RLS(雛形) ============
--- 本実装では「自分がメンバーの案件のみ可視」を各テーブルに展開する。
-alter table projects        enable row level security;
-alter table tasks           enable row level security;
-alter table meetings        enable row level security;
-alter table transcripts     enable row level security;
-alter table minutes         enable row level security;
-
--- 例: 案件は project_members 経由で本人のみ参照可
-create policy "projects are visible to their members"
-  on projects for select
-  using (
-    exists (
-      select 1
-      from project_members pm
-      join members m on m.id = pm.member_id
-      where pm.project_id = projects.id
-        and m.auth_user_id = auth.uid()
-    )
-  );
+-- RLS は 0002_dev_open_policies.sql で設定(認証導入時に auth.uid() ベースへ置換)。
+-- タスクの担当者名(自由記述)は 0003_add_task_assignee_name.sql で追加。

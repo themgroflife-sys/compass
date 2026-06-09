@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "議事録ドリブン タスク管理",
+  title: "Compass — 議事録ドリブン タスク管理",
   description: "Web会議の文字起こしから議事録を自動生成し、クライアント・案件単位でタスクを管理するAI秘書アプリ",
 };
 
