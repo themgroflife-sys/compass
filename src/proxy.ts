@@ -1,7 +1,8 @@
+// Next.js 16: middleware は proxy に改称(機能は同一)。
 import { type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   return updateSession(request);
 }
 
