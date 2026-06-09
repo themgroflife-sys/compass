@@ -3,7 +3,7 @@
 import Link from "next/link";
 import SignOutButton from "@/components/SignOutButton";
 
-export default function TopBar({ active }: { active: "capture" | "projects" }) {
+export default function TopBar({ active }: { active: "capture" | "projects" | "timeline" }) {
   return (
     <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/80 backdrop-blur-md">
       <div className="mx-auto flex h-[60px] max-w-6xl items-center justify-between px-5">
@@ -19,6 +19,7 @@ export default function TopBar({ active }: { active: "capture" | "projects" }) {
         <nav className="flex items-center gap-1">
           <NavLink href="/" active={active === "capture"}>取込</NavLink>
           <NavLink href="/projects" active={active === "projects"}>案件一覧</NavLink>
+          <NavLink href="/timeline" active={active === "timeline"}>タイムライン</NavLink>
           <div className="mx-1 h-5 w-px bg-slate-200" />
           <SignOutButton />
         </nav>
