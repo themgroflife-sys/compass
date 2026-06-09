@@ -2,6 +2,7 @@
 
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import Icon from "@/components/Icon";
 import { supabaseBrowser } from "@/lib/supabase/client";
 
 function LoginForm() {
@@ -17,90 +18,59 @@ function LoginForm() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    setLoading(true);
-    setError(null);
-    setInfo(null);
+    setLoading(true); setError(null); setInfo(null);
     const db = supabaseBrowser();
     try {
       if (mode === "signup") {
-        const { data, error } = await db.auth.signUp({
-          email,
-          password,
-          options: { data: { name: name || email.split("@")[0] } },
-        });
+        const { data, error } = await db.auth.signUp({ email, password, options: { data: { name: name || email.split("@")[0] } } });
         if (error) throw error;
         if (data.session) window.location.assign(next);
-        else {
-          setInfo("登録しました。メール確認が有効な場合は確認後にログインしてください。");
-          setMode("signin");
-        }
+        else { setInfo("登録しました。メール確認が有効な場合は確認後にログインしてください。"); setMode("signin"); }
       } else {
         const { error } = await db.auth.signInWithPassword({ email, password });
         if (error) throw error;
         window.location.assign(next);
       }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setLoading(false);
-    }
+    } catch (err) { setError(err instanceof Error ? err.message : String(err)); } finally { setLoading(false); }
   }
 
-  const inputCls =
-    "w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-50";
-
   return (
-    <div className="grid min-h-dvh place-items-center px-4">
-      <div className="w-full max-w-sm">
-        <div className="mb-6 flex flex-col items-center text-center">
-          <span className="grid h-12 w-12 place-items-center rounded-2xl bg-indigo-600 text-lg font-bold text-white shadow-sm">C</span>
-          <h1 className="mt-3 text-xl font-bold tracking-tight text-slate-900">Compass</h1>
-          <p className="mt-1 text-sm text-slate-400">議事録ドリブン タスク管理</p>
+    <div className="ts-page-center">
+      <div style={{ width: "100%", maxWidth: 360 }} className="ts-animate-up">
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", marginBottom: 22 }}>
+          <span style={{ display: "grid", placeItems: "center", width: 52, height: 52, borderRadius: 16, background: "var(--accent-primary)", color: "var(--accent-on)" }}><Icon name="compass" size={28} /></span>
+          <h1 style={{ margin: "12px 0 0", fontSize: "var(--font-2xl)", color: "var(--text-high)" }}>Compass</h1>
+          <p style={{ margin: "4px 0 0", fontSize: "var(--font-sm)", color: "var(--text-muted)" }}>議事録ドリブン タスク管理</p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_4px_24px_rgba(16,24,40,0.06)]">
-          <div className="mb-5 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 text-sm">
+        <div className="ts-panel" style={{ boxShadow: "var(--shadow-lg)" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4, background: "var(--bg-deep)", borderRadius: "var(--radius-md)", padding: 4, marginBottom: 18 }}>
             {(["signin", "signup"] as const).map((m) => (
-              <button
-                key={m}
-                onClick={() => { setMode(m); setError(null); setInfo(null); }}
-                className={`rounded-lg py-1.5 font-medium transition ${
-                  mode === m ? "bg-white text-slate-900 shadow-sm" : "text-slate-400 hover:text-slate-600"
-                }`}
-              >
+              <button key={m} onClick={() => { setMode(m); setError(null); setInfo(null); }}
+                style={{ border: "none", cursor: "pointer", padding: "7px 0", borderRadius: "var(--radius-sm)", fontSize: "var(--font-base)", fontWeight: 600,
+                  background: mode === m ? "var(--bg-card)" : "transparent", color: mode === m ? "var(--text-high)" : "var(--text-muted)", boxShadow: mode === m ? "var(--shadow-sm)" : "none" }}>
                 {m === "signin" ? "ログイン" : "新規登録"}
               </button>
             ))}
           </div>
 
-          <form onSubmit={submit} className="space-y-3">
-            {mode === "signup" && (
-              <input type="text" placeholder="お名前" value={name} onChange={(e) => setName(e.target.value)} className={inputCls} />
-            )}
-            <input type="email" required placeholder="メールアドレス" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} />
-            <input type="password" required minLength={6} placeholder="パスワード（6文字以上）" value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} />
-            {error && <p className="text-xs text-rose-600">{error}</p>}
-            {info && <p className="text-xs text-emerald-600">{info}</p>}
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-50"
-            >
+          <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            {mode === "signup" && <input type="text" placeholder="お名前" value={name} onChange={(e) => setName(e.target.value)} className="ts-input" />}
+            <input type="email" required placeholder="メールアドレス" value={email} onChange={(e) => setEmail(e.target.value)} className="ts-input" />
+            <input type="password" required minLength={6} placeholder="パスワード（6文字以上）" value={password} onChange={(e) => setPassword(e.target.value)} className="ts-input" />
+            {error && <p style={{ fontSize: "var(--font-xs)", color: "var(--status-danger)" }}>{error}</p>}
+            {info && <p style={{ fontSize: "var(--font-xs)", color: "var(--status-success)" }}>{info}</p>}
+            <button type="submit" disabled={loading} className="ts-btn ts-btn-lg ts-btn-primary" style={{ width: "100%", marginTop: 2 }}>
               {loading ? "処理中…" : mode === "signin" ? "ログイン" : "登録する"}
             </button>
           </form>
         </div>
-
-        <p className="mt-4 text-center text-xs text-slate-400">最終意思決定は人間が、それ以外はAIが下書きします</p>
+        <p style={{ marginTop: 16, textAlign: "center", fontSize: "var(--font-xs)", color: "var(--text-muted)" }}>最終意思決定は人間が、それ以外はAIが下書きします</p>
       </div>
     </div>
   );
 }
 
 export default function LoginPage() {
-  return (
-    <Suspense>
-      <LoginForm />
-    </Suspense>
-  );
+  return <Suspense><LoginForm /></Suspense>;
 }

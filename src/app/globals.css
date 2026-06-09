@@ -1,35 +1,182 @@
 @import "tailwindcss";
 
-/* 常にライトテーマ(OSのダークモードには追従しない)。
-   既存の dark: ユーティリティは .dark 配下でのみ有効化し、実質無効化する。 */
-@custom-variant dark (&:where(.dark, .dark *));
+/* =============================================================
+ * Compass Design System — task-sheet 由来 (Apple HIG / iOS 風)
+ * テーマは <html data-theme="light|dark">。既定はライト。
+ * ============================================================= */
 
 :root {
-  --background: #f7f8fa;
-  --foreground: #15171c;
+  /* Radius */
+  --radius-xs: 5px; --radius-sm: 7px; --radius-md: 10px;
+  --radius-lg: 12px; --radius-xl: 14px; --radius-2xl: 18px; --radius-full: 999px;
+  /* Spacing */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px;
+  /* Typography */
+  --font-xs: 12px; --font-sm: 13px; --font-base: 14px; --font-md: 15px;
+  --font-lg: 16px; --font-xl: 18px; --font-2xl: 21px; --font-3xl: 23px; --font-4xl: 25px;
+  --line-tight: 1.35; --line-base: 1.55; --line-loose: 1.75;
+  /* Motion */
+  --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: cubic-bezier(0.5, 1.4, 0.5, 1);
+  --duration-fast: 160ms; --duration-base: 240ms; --duration-slow: 360ms;
+
+  /* ---- Light theme (default, iOS Light) ---- */
+  color-scheme: light;
+  --bg-app: #f5f5f7; --bg-sidebar: #f5f5f7; --bg-card: #ffffff; --bg-card-hover: #fbfbfd;
+  --bg-input: #ffffff; --bg-overlay: rgba(0,0,0,0.25); --bg-sunken: #ebebef;
+  --bg-elevated: #ffffff; --bg-alt: #fafafa; --bg-deep: #f0f0f3; --bg-topbar: rgba(245,245,247,0.78);
+
+  --border-faint: rgba(0,0,0,0.04); --border-subtle: rgba(0,0,0,0.06);
+  --border-default: rgba(0,0,0,0.10); --border-strong: rgba(0,0,0,0.18); --border-input: rgba(0,0,0,0.12);
+
+  --text-high: #000; --text-primary: rgba(0,0,0,0.88); --text-secondary: rgba(0,0,0,0.64);
+  --text-tertiary: rgba(0,0,0,0.52); --text-muted: rgba(0,0,0,0.40); --text-disabled: rgba(0,0,0,0.28); --text-faint: rgba(0,0,0,0.16);
+
+  --status-success: #1f8a1f; --status-success-bg: rgba(36,138,61,0.10); --status-success-border: rgba(36,138,61,0.32);
+  --status-warning: #b25000; --status-warning-bg: rgba(178,80,0,0.10); --status-warning-border: rgba(178,80,0,0.32);
+  --status-danger: #d70015; --status-danger-bg: rgba(215,0,21,0.08); --status-danger-border: rgba(215,0,21,0.32);
+  --status-info: #007aff; --status-info-bg: rgba(0,122,255,0.08); --status-info-border: rgba(0,122,255,0.30);
+
+  --accent-primary: #007aff; --accent-primary-hover: #0066d6; --accent-primary-soft: rgba(0,122,255,0.10);
+  --accent-primary-border: rgba(0,122,255,0.32); --accent-primary-active: rgba(0,122,255,0.16); --accent-on: #fff;
+
+  --scrollbar-thumb: rgba(0,0,0,0.16); --scrollbar-thumb-hover: rgba(0,0,0,0.28);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.04), 0 0 0 0.5px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.04);
+  --shadow-lg: 0 16px 48px rgba(0,0,0,0.14), 0 4px 12px rgba(0,0,0,0.06);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-app: #0c0c0d; --bg-sidebar: #0c0c0d; --bg-card: #1c1c1e; --bg-card-hover: #2a2a2c;
+  --bg-input: #1c1c1e; --bg-overlay: rgba(0,0,0,0.55); --bg-sunken: #050506;
+  --bg-elevated: #2c2c2e; --bg-alt: #1c1c1e; --bg-deep: #2a2a2c; --bg-topbar: rgba(12,12,13,0.78);
+
+  --border-faint: rgba(255,255,255,0.05); --border-subtle: rgba(255,255,255,0.08);
+  --border-default: rgba(255,255,255,0.12); --border-strong: rgba(255,255,255,0.18); --border-input: rgba(255,255,255,0.12);
+
+  --text-high: #fff; --text-primary: rgba(255,255,255,0.92); --text-secondary: rgba(255,255,255,0.72);
+  --text-tertiary: rgba(255,255,255,0.56); --text-muted: rgba(255,255,255,0.42); --text-disabled: rgba(255,255,255,0.30); --text-faint: rgba(255,255,255,0.18);
+
+  --status-success: #30d158; --status-success-bg: rgba(48,209,88,0.14); --status-success-border: rgba(48,209,88,0.32);
+  --status-warning: #ffd60a; --status-warning-bg: rgba(255,214,10,0.12); --status-warning-border: rgba(255,214,10,0.30);
+  --status-danger: #ff453a; --status-danger-bg: rgba(255,69,58,0.12); --status-danger-border: rgba(255,69,58,0.32);
+  --status-info: #0a84ff; --status-info-bg: rgba(10,132,255,0.10); --status-info-border: rgba(10,132,255,0.30);
+
+  --accent-primary: #0a84ff; --accent-primary-hover: #339dff; --accent-primary-soft: rgba(10,132,255,0.14);
+  --accent-primary-border: rgba(10,132,255,0.36); --accent-primary-active: rgba(10,132,255,0.22); --accent-on: #fff;
+
+  --scrollbar-thumb: rgba(255,255,255,0.16); --scrollbar-thumb-hover: rgba(255,255,255,0.28);
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.4), 0 0 0 0.5px rgba(0,0,0,0.4);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.5), 0 1px 3px rgba(0,0,0,0.3);
+  --shadow-lg: 0 16px 48px rgba(0,0,0,0.6), 0 4px 12px rgba(0,0,0,0.4);
 }
 
-html,
-body {
-  background: var(--background);
-  color: var(--foreground);
+/* ---- Base ---- */
+html, body {
+  margin: 0; padding: 0; min-height: 100vh;
+  background: var(--bg-app); color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+    "Inter", "Segoe UI Variable", "Segoe UI", "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", system-ui, sans-serif;
+  font-size: var(--font-md); line-height: var(--line-base);
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility; font-feature-settings: "ss01", "cv11";
+}
+h1, h2, h3, h4 { font-weight: 700; }
+button, input, textarea, select { font-family: inherit; }
+
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, [role="button"]:focus-visible {
+  outline: none; box-shadow: 0 0 0 4px var(--accent-primary-soft), 0 0 0 1px var(--accent-primary);
+}
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); background-clip: padding-box; }
+
+/* ---- Components ---- */
+.ts-card {
+  background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out);
+}
+.ts-card-hover:hover { border-color: var(--border-strong); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+@media (hover: none) { .ts-card-hover:hover { transform: none; box-shadow: var(--shadow-sm); } }
+
+.ts-panel {
+  background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+  padding: var(--space-5) var(--space-5);
+}
+.ts-panel-title { font-size: var(--font-md); font-weight: 700; color: var(--text-high); letter-spacing: 0.3px; margin: 0; }
+.ts-section-label { font-size: var(--font-xs); font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-muted); }
+
+.ts-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font-weight: 600; font-family: inherit; border-radius: var(--radius-sm);
+  border: 1px solid transparent; cursor: pointer; white-space: nowrap; line-height: 1; box-sizing: border-box;
+  transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+}
+.ts-btn:active { transform: scale(0.98); transition-duration: 60ms; }
+.ts-btn:disabled { cursor: not-allowed; opacity: 0.5; }
+.ts-btn-sm { padding: 6px 12px; font-size: var(--font-base); }
+.ts-btn-md { padding: 8px 16px; font-size: var(--font-md); }
+.ts-btn-lg { padding: 10px 22px; font-size: var(--font-md); }
+.ts-btn-primary { background: var(--accent-primary); color: var(--accent-on); border-color: var(--accent-primary); }
+.ts-btn-primary:hover:not(:disabled) { background: var(--accent-primary-hover); border-color: var(--accent-primary-hover); }
+.ts-btn-ghost { background: transparent; color: var(--text-tertiary); border-color: var(--border-default); }
+.ts-btn-ghost:hover:not(:disabled) { background: var(--bg-card-hover); color: var(--text-secondary); }
+.ts-btn-subtle { background: var(--bg-card); color: var(--text-secondary); border-color: var(--border-subtle); }
+.ts-btn-subtle:hover:not(:disabled) { background: var(--bg-card-hover); border-color: var(--border-default); color: var(--text-primary); }
+.ts-btn-danger { background: transparent; color: var(--status-danger); border-color: var(--status-danger-border); }
+.ts-btn-danger:hover:not(:disabled) { background: var(--status-danger-bg); }
+
+.ts-input {
+  width: 100%; padding: 10px 13px; font-size: var(--font-md); font-family: inherit;
+  background: var(--bg-input); color: var(--text-primary);
+  border: 1px solid var(--border-input); border-radius: var(--radius-md); box-sizing: border-box;
+  transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+}
+.ts-input::placeholder { color: var(--text-muted); }
+.ts-input:focus { outline: none; border-color: var(--accent-primary); box-shadow: 0 0 0 4px var(--accent-primary-soft); }
+textarea.ts-input { resize: vertical; line-height: var(--line-base); }
+
+.ts-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  border-radius: var(--radius-full); border: 1px solid var(--border-subtle);
+  background: var(--bg-deep); color: var(--text-secondary);
+  font-size: var(--font-xs); padding: 3px 10px;
 }
 
-body {
-  font-family: var(--font-geist-sans), "Hiragino Kaku Gothic ProN",
-    "Hiragino Sans", "Noto Sans JP", Meiryo, system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
+.ts-nav-item {
+  position: relative; width: 100%; display: flex; align-items: center; gap: var(--space-2);
+  padding: 9px var(--space-3); border: none; background: transparent;
+  color: var(--text-secondary); cursor: pointer; text-align: left;
+  font-size: var(--font-md); font-weight: 500; border-radius: var(--radius-md);
+  transition: background-color var(--duration-base) var(--ease-out), color var(--duration-base) var(--ease-out);
+}
+.ts-nav-item:hover { background: var(--bg-card); }
+.ts-nav-item.active { background: var(--accent-primary-active); color: var(--text-high); font-weight: 600; }
+
+/* Status badges (theme-aware) */
+.ts-badge { display: inline-flex; align-items: center; gap: 4px; font-size: var(--font-xs); font-weight: 600; padding: 2px 8px; border-radius: var(--radius-full); }
+.ts-badge-success { background: var(--status-success-bg); color: var(--status-success); }
+.ts-badge-warning { background: var(--status-warning-bg); color: var(--status-warning); }
+.ts-badge-danger  { background: var(--status-danger-bg);  color: var(--status-danger); }
+.ts-badge-info    { background: var(--status-info-bg);    color: var(--status-info); }
+.ts-badge-accent  { background: var(--accent-primary-soft); color: var(--accent-primary); }
+.ts-badge-neutral { background: var(--bg-deep); color: var(--text-tertiary); }
+
+.ts-empty { padding: var(--space-6); text-align: center; font-size: var(--font-base); color: var(--text-muted); line-height: var(--line-base); }
+
+/* Center page (login) */
+.ts-page-center { min-height: 100dvh; display: grid; place-items: center; padding: var(--space-4); }
+
+/* Responsive: モバイルは左サイドバーを隠してトップバー(ハンバーガー)に */
+@media (max-width: 767px) {
+  .ts-sidebar-desktop { display: none !important; }
+  .ts-topbar-mobile { display: flex !important; }
 }
 
-/* スクロール時もカードの境界が締まって見えるよう、細い既定ボーダー色 */
-* {
-  border-color: var(--color-slate-200, #e5e7eb);
-}
+@keyframes ts-slide-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.ts-animate-up { animation: ts-slide-up var(--duration-slow) var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }

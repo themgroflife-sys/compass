@@ -1,15 +1,14 @@
-// 案件一覧(クライアント > 案件)。ステータス・納期・タスク進捗を一目で。
+// 案件一覧(クライアント > 案件)。ステータス・納期・進捗を一目で。
 import Link from "next/link";
-import TopBar from "@/components/TopBar";
+import AppShell from "@/components/AppShell";
+import Icon from "@/components/Icon";
 import { supabaseServer, hasSupabase } from "@/lib/supabase/server";
 import { PROJECT_STATUS, dueMeta } from "@/lib/labels";
 
 export const dynamic = "force-dynamic";
 
 export default async function ProjectsPage() {
-  if (!hasSupabase()) {
-    return <Shell><Notice>Supabase 未設定です。.env.local を確認してください。</Notice></Shell>;
-  }
+  if (!hasSupabase()) return <Shell><Notice>Supabase 未設定です。</Notice></Shell>;
 
   const db = await supabaseServer();
   const { data, error } = await db
@@ -22,26 +21,24 @@ export default async function ProjectsPage() {
 
   return (
     <Shell>
-      <div className="mb-5 flex items-end justify-between">
+      <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginBottom: 18, gap: 12 }}>
         <div>
-          <h1 className="text-lg font-bold tracking-tight text-slate-900">案件一覧</h1>
-          <p className="mt-0.5 text-sm text-slate-400">{projects.length} 件の案件</p>
+          <div className="ts-section-label">案件</div>
+          <h1 style={{ fontSize: "var(--font-2xl)", color: "var(--text-high)", margin: "2px 0 0" }}>案件一覧</h1>
+          <p style={{ fontSize: "var(--font-sm)", color: "var(--text-muted)", margin: "2px 0 0" }}>{projects.length} 件</p>
         </div>
-        <Link
-          href="/"
-          className="rounded-xl bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
-        >
-          + 文字起こしを解析
+        <Link href="/" className="ts-btn ts-btn-md ts-btn-primary" style={{ textDecoration: "none" }}>
+          <Icon name="inbox" size={16} /> 文字起こしを解析
         </Link>
       </div>
 
       {projects.length === 0 ? (
-        <div className="flex min-h-[300px] flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white/50 text-center">
-          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-indigo-50 text-xl">📁</div>
-          <p className="mt-4 text-sm font-medium text-slate-600">まだ案件がありません</p>
-          <Link href="/" className="mt-1 text-xs font-medium text-indigo-600 hover:text-indigo-700">
-            文字起こしを解析して案件を作成する →
-          </Link>
+        <div className="ts-panel" style={{ minHeight: 280, display: "grid", placeItems: "center", textAlign: "center" }}>
+          <div>
+            <div style={{ display: "grid", placeItems: "center", width: 48, height: 48, borderRadius: 14, background: "var(--accent-primary-soft)", color: "var(--accent-primary)", margin: "0 auto" }}><Icon name="folder" size={22} /></div>
+            <p style={{ marginTop: 14, fontSize: "var(--font-md)", color: "var(--text-secondary)" }}>まだ案件がありません</p>
+            <Link href="/" style={{ marginTop: 4, display: "inline-block", fontSize: "var(--font-sm)", fontWeight: 600, color: "var(--accent-primary)", textDecoration: "none" }}>文字起こしを解析して案件を作成 →</Link>
+          </div>
         </div>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -55,31 +52,25 @@ export default async function ProjectsPage() {
             const due = dueMeta(p.due_date);
             const client = (p.clients as { name: string } | null)?.name ?? "（クライアント未設定）";
             return (
-              <Link
-                key={p.id}
-                href={`/projects/${p.id}`}
-                className="group flex flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-xs text-slate-400">🏢 {client}</span>
-                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${status.cls}`}>{status.label}</span>
+              <Link key={p.id} href={`/projects/${p.id}`} className="ts-card ts-card-hover" style={{ display: "flex", flexDirection: "column", padding: 16, textDecoration: "none" }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "var(--font-xs)", color: "var(--text-muted)", overflow: "hidden" }}>
+                    <Icon name="building" size={13} /> <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{client}</span>
+                  </span>
+                  <span className={`ts-badge ${status.cls}`} style={{ flexShrink: 0 }}>{status.label}</span>
                 </div>
-                <h3 className="mt-2 text-[15px] font-semibold tracking-tight text-slate-900 group-hover:text-indigo-600">{p.name}</h3>
-
-                <div className="mt-3 flex-1" />
-
-                <div className="mt-3">
-                  <div className="flex items-center justify-between text-[11px] text-slate-400">
-                    <span>{open} 件未完了{done > 0 && ` · ${done} 完了`}</span>
-                    <span>{pct}%</span>
-                  </div>
-                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100">
-                    <div className="h-full rounded-full bg-emerald-400 transition-all" style={{ width: `${pct}%` }} />
-                  </div>
-                  <div className="mt-2 text-[11px] text-slate-400">
-                    {p.due_date ? `納期 ${p.due_date}` : "納期未定"}
-                    {due && <span className={`ml-1 font-medium ${due.cls}`}>({due.label})</span>}
-                  </div>
+                <h3 style={{ margin: "8px 0 0", fontSize: "var(--font-md)", fontWeight: 700, color: "var(--text-high)" }}>{p.name}</h3>
+                <div style={{ flex: 1, minHeight: 12 }} />
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "var(--font-xs)", color: "var(--text-muted)" }}>
+                  <span>{open} 件未完了{done > 0 && ` · ${done} 完了`}</span>
+                  <span>{pct}%</span>
+                </div>
+                <div style={{ height: 6, marginTop: 6, borderRadius: 999, background: "var(--bg-deep)", overflow: "hidden" }}>
+                  <div style={{ height: "100%", width: `${pct}%`, borderRadius: 999, background: "var(--status-success)" }} />
+                </div>
+                <div style={{ marginTop: 8, fontSize: "var(--font-xs)", color: "var(--text-muted)" }}>
+                  {p.due_date ? `納期 ${p.due_date}` : "納期未定"}
+                  {due && <span style={{ marginLeft: 4, color: due.color, fontWeight: 600 }}>({due.label})</span>}
                 </div>
               </Link>
             );
@@ -91,16 +82,8 @@ export default async function ProjectsPage() {
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="min-h-full">
-      <TopBar active="projects" />
-      <main className="mx-auto max-w-6xl px-5 py-7">{children}</main>
-    </div>
-  );
+  return <AppShell active="projects"><div className="mx-auto max-w-[1120px] px-5 py-6">{children}</div></AppShell>;
 }
-
 function Notice({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">{children}</div>
-  );
+  return <div className="ts-card" style={{ padding: "12px 16px", color: "var(--status-warning)", background: "var(--status-warning-bg)", borderColor: "var(--status-warning-border)" }}>{children}</div>;
 }
