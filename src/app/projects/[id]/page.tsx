@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { supabaseServer, hasSupabase } from "@/lib/supabase/server";
 import { PROJECT_STATUS, TASK_STATUS, PRIORITY, OWNER, dueMeta } from "@/lib/labels";
+import SignOutButton from "@/components/SignOutButton";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,7 @@ export default async function ProjectDetail({
   if (!hasSupabase()) {
     return <Shell><Notice>Supabase 未設定です。</Notice></Shell>;
   }
-  const db = supabaseServer();
+  const db = await supabaseServer();
 
   const { data: project, error } = await db
     .from("projects")
@@ -165,12 +166,15 @@ function Shell({ children }: { children: React.ReactNode }) {
               <p className="text-xs text-slate-500 dark:text-slate-400">← 案件一覧</p>
             </div>
           </Link>
-          <Link
-            href="/"
-            className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium hover:bg-slate-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
-          >
-            + 文字起こしを解析
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/"
+              className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium hover:bg-slate-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
+            >
+              + 文字起こしを解析
+            </Link>
+            <SignOutButton />
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import SignOutButton from "@/components/SignOutButton";
 import { SAMPLE_TRANSCRIPT } from "@/lib/sample";
 import type {
   AnalyzeResult,
@@ -142,9 +143,7 @@ export default function Home() {
             >
               案件一覧
             </Link>
-            <span className="hidden rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-500 sm:block dark:bg-neutral-800 dark:text-slate-400">
-              v1 / Phase 2
-            </span>
+            <SignOutButton />
           </nav>
         </div>
       </header>
