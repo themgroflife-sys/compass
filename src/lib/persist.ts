@@ -98,16 +98,9 @@ export async function commitAnalysis(p: CommitPayload): Promise<CommitResult> {
     createdProject = true;
   }
 
-  // 3) 作成者を案件メンバーに登録(以降の挿入で is_project_member を満たすため先に行う)
-  {
-    const { error } = await db
-      .from("project_members")
-      .upsert(
-        { project_id: projectId, member_id: memberId, role: "owner" },
-        { onConflict: "project_id,member_id", ignoreDuplicates: true },
-      );
-    if (error) throw new Error(`project_members: ${error.message}`);
-  }
+  // 3) 案件メンバー登録は projects の AFTER INSERT トリガ(handle_new_project)が
+  //    作成者を owner として自動登録する(SECURITY DEFINER で RLS に縛られず確実)。
+  //    既存案件はRLS上、本人がメンバーの場合のみ取得できているため追加不要。
 
   // 4) 会議
   const { data: meeting, error: meetErr } = await db
